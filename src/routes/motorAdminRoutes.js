@@ -23,6 +23,8 @@ const motor = z.object({
   lokasi: teks(200),
   harga_per_hari: angka,
   status: status.optional(),
+  foto_path: z.string().optional(),
+  foto_url: z.string().optional(),
 });
 const filter = z.object({ cari: z.string().optional(), status: status.optional(), pemilik_id: angka.optional() });
 

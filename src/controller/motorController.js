@@ -1,8 +1,14 @@
 const { Op } = require('sequelize');
 const { Motor, Pemilik, Pesanan } = require('../models');
-const { unggahFoto, hapusFoto } = require('../config/storage');
 
 const tidakAda = (res) => res.status(404).json({ message: 'Motor tidak ditemukan' });
+const siapkanFoto = (data) => {
+  if (data.foto_url !== undefined) {
+    data.foto_path = data.foto_url;
+    delete data.foto_url;
+  }
+  return data;
+};
 
 exports.daftar = async (req, res) => {
   const { cari, status, pemilik_id } = req.valid;
@@ -18,8 +24,7 @@ exports.daftar = async (req, res) => {
 };
 
 exports.tambah = async (req, res) => {
-  const data = { ...req.valid };
-  if (req.file) data.foto_path = await unggahFoto(req.file);
+  const data = siapkanFoto({ ...req.valid });
   res.status(201).json(await Motor.create(data));
 };
 
@@ -27,13 +32,10 @@ exports.ubah = async (req, res) => {
   const motor = await Motor.findByPk(req.params.id);
   if (!motor) return tidakAda(res);
 
-  const data = { ...req.valid };
-  const fotoLama = motor.foto_path;
-  if (req.file) data.foto_path = await unggahFoto(req.file);
+  const data = siapkanFoto({ ...req.valid });
   if (data.status) data.status_updated_at = new Date();
 
   await motor.update(data);
-  if (req.file) await hapusFoto(fotoLama);
   res.json(motor);
 };
 
@@ -44,6 +46,5 @@ exports.hapus = async (req, res) => {
     return res.status(409).json({ message: 'Motor sudah memiliki pesanan, nonaktifkan saja' });
   }
   await motor.destroy();
-  await hapusFoto(motor.foto_path);
   res.status(204).end();
 };

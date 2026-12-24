@@ -7,9 +7,7 @@ const c = require('../controller/authController');
 const nama = z.string().trim().min(1).max(100);
 const email = z.string().trim().toLowerCase().email();
 const password = z.string().min(8, 'Minimal 8 karakter').max(72);
-const no_wa = z.string()
-  .transform((v) => v.replace(/[\s+-]/g, '').replace(/^0/, '62'))
-  .pipe(z.string().regex(/^62\d{8,15}$/, 'Nomor WhatsApp tidak valid'));
+const { no_wa } = require('./schema');
 
 const register = z.object({
   nama, email, no_wa, password,
